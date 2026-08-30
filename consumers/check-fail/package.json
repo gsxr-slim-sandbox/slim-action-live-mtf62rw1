@@ -1,0 +1,1 @@
+{"name":"action-check-fail","private":true,"type":"module","scripts":{"slim:evidence":"node standing.js"},"dependencies":{"lodash":"4.17.21"},"devDependencies":{"typescript":"5.9.2"}}

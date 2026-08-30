@@ -1,0 +1,1 @@
+{"schemaVersion":1,"replacements":{"lodash":{"version":"4.17.21","envelopeHash":"b1b7d47bccea5f4837cacab930c274e8672ae92b093d2562dba912613d52cf40","symbols":["get"],"module":"src/slim/lodash.ts"}}}

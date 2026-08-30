@@ -1,0 +1,107 @@
+name: qualify-actions
+on:
+  push:
+  workflow_dispatch:
+env:
+  SLIM_ACTION_DIGEST: 4a1de048cdcf54b8c580f26ba5e6656cf28170b3a5cef9f9d64ea68984ae5d40
+jobs:
+  cell:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["22.18", "24"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - name: check success
+        uses: GSXRcoder159/slim/action/check@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+      - name: bloat success
+        uses: GSXRcoder159/slim/action/bloat@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+      - name: upstream success
+        uses: GSXRcoder159/slim/action/upstream@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+
+  bloat-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: install bloat-fail at root
+        shell: bash
+        run: |
+          shopt -s dotglob
+          find . -mindepth 1 -maxdepth 1 ! -name consumers ! -name .git ! -name .github -exec rm -rf {} +
+          cp -R consumers/bloat-fail/. .
+      
+      - name: bloat-fail expected
+        id: fail_step
+        continue-on-error: true
+        uses: GSXRcoder159/slim/action/bloat@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+      - name: assert bloat-fail failed
+        if: steps.fail_step.outcome != 'failure'
+        shell: bash
+        run: echo "bloat-fail path did not fail" >&2; exit 1
+
+  check-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: install check-fail at root
+        shell: bash
+        run: |
+          shopt -s dotglob
+          find . -mindepth 1 -maxdepth 1 ! -name consumers ! -name .git ! -name .github -exec rm -rf {} +
+          cp -R consumers/check-fail/. .
+      - run: npm install
+      - name: check-fail expected
+        id: fail_step
+        continue-on-error: true
+        uses: GSXRcoder159/slim/action/check@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+      - name: assert check-fail failed
+        if: steps.fail_step.outcome != 'failure'
+        shell: bash
+        run: echo "check-fail path did not fail" >&2; exit 1
+
+  upstream-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: install upstream-fail at root
+        shell: bash
+        run: |
+          shopt -s dotglob
+          find . -mindepth 1 -maxdepth 1 ! -name consumers ! -name .git ! -name .github -exec rm -rf {} +
+          cp -R consumers/upstream-fail/. .
+      
+      - name: upstream-fail expected
+        id: fail_step
+        continue-on-error: true
+        uses: GSXRcoder159/slim/action/upstream@v1
+        env:
+          SLIM_ACTION_DIGEST: ${{ env.SLIM_ACTION_DIGEST }}
+      - name: assert upstream-fail failed
+        if: steps.fail_step.outcome != 'failure'
+        shell: bash
+        run: echo "upstream-fail path did not fail" >&2; exit 1
